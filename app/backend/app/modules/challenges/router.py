@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
 from app.core.models import Challenge, Reward, User
+from app.core.sanitizer import sanitize_text
 from app.core.security import require_roles
 from app.modules.audit.router import record_audit
 from app.modules.challenges.schemas import ChallengeCreateRequest, ChallengeResponse, RewardSummary
@@ -91,13 +92,13 @@ def create_challenge(
     """Publish a new challenge with its declared reward (empresa only)."""
     ch = Challenge(
         company_id=current_user.id,
-        title=payload.title.strip(),
-        description=payload.description.strip(),
-        requirements=payload.requirements.strip(),
-        evaluation_criteria=payload.evaluation_criteria.strip(),
-        category=payload.category.strip(),
-        estimated_duration=payload.estimated_duration.strip(),
-        difficulty=payload.difficulty.strip(),
+        title=sanitize_text(payload.title),
+        description=sanitize_text(payload.description),
+        requirements=sanitize_text(payload.requirements),
+        evaluation_criteria=sanitize_text(payload.evaluation_criteria),
+        category=sanitize_text(payload.category),
+        estimated_duration=sanitize_text(payload.estimated_duration),
+        difficulty=sanitize_text(payload.difficulty),
         deadline=payload.deadline,
     )
     db.add(ch)
@@ -108,7 +109,7 @@ def create_challenge(
         reward_type=payload.reward.reward_type,
         is_fixed_pay=payload.reward.is_fixed_pay,
         amount_balboas=payload.reward.amount_balboas,
-        conditions=payload.reward.conditions.strip(),
+        conditions=sanitize_text(payload.reward.conditions),
     )
     db.add(reward)
     db.commit()

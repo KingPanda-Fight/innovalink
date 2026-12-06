@@ -39,6 +39,7 @@ export interface UserProfile {
   email: string;
   full_name: string;
   role: "empresa" | "solucionador" | "admin";
+  two_factor_enabled?: boolean;
   organization_name?: string | null;
   province?: string | null;
 }

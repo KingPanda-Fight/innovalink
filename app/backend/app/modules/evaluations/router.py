@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.models import Challenge, Evaluation, Proposal, Reward, User
+from app.core.sanitizer import sanitize_text
 from app.core.security import require_roles
 from app.modules.audit.router import record_audit
 
@@ -46,7 +47,7 @@ def evaluate_proposal(
         proposal_id=proposal.id,
         evaluator_id=current_user.id,
         score=payload.score,
-        comments=payload.comments.strip(),
+        comments=sanitize_text(payload.comments),
         is_winner=payload.select_as_winner,
     )
     db.add(ev)

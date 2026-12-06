@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.models import Challenge, Reward, User
+from app.core.sanitizer import sanitize_text
 from app.core.security import require_roles
 from app.modules.audit.router import record_audit
 
@@ -38,7 +39,7 @@ def mark_reward_delivered(
     if not reward or not reward.winner_proposal_id:
         raise HTTPException(status_code=400, detail="El reto aún no tiene propuesta ganadora asignada")
 
-    reward.external_delivery_note = payload.external_delivery_note.strip()
+    reward.external_delivery_note = sanitize_text(payload.external_delivery_note)
     reward.status = "entregada_externamente"
     db.commit()
 

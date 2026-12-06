@@ -11,6 +11,7 @@ from app.core.database import Base, SessionLocal, engine
 from app.core.security import limiter
 from app.core.seed import seed_initial_data
 from app.modules.audit.router import router as audit_router
+from app.modules.auth.passkey_router import router as passkey_router
 from app.modules.auth.router import router as auth_router
 from app.modules.challenges.router import router as challenges_router
 from app.modules.directory.router import router as directory_router
@@ -54,11 +55,17 @@ app.add_middleware(
 
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
-    """Attach baseline HTTP security headers to all responses."""
+    """Attach OWASP 2025 / ISO 27001 HTTP security headers to all responses."""
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; object-src 'none';"
+    if settings.APP_ENV == "production":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    if request.url.path.startswith("/api/v1/auth"):
+        response.headers["Cache-Control"] = "no-store"
     return response
 
 
@@ -70,6 +77,7 @@ def health_check():
 
 API_PREFIX = "/api/v1"
 app.include_router(auth_router, prefix=API_PREFIX)
+app.include_router(passkey_router, prefix=API_PREFIX)
 app.include_router(challenges_router, prefix=API_PREFIX)
 app.include_router(directory_router, prefix=API_PREFIX)
 app.include_router(proposals_router, prefix=API_PREFIX)

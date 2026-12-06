@@ -182,3 +182,91 @@ def test_full_open_innovation_lifecycle():
     companies_res = client.get("/api/v1/directory/companies")
     assert companies_res.status_code == 200
     assert len(companies_res.json()) >= 1
+
+
+def test_owasp_2025_2fa_passkey_and_sanitization():
+    """Verify OWASP 2025 headers, XSS sanitization, 2FA random code, Passkey options, and lockout."""
+    # 1. Register user with strong password
+    r = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "seguridad@orvextec.pa",
+            "password": "Seguridad2026!",
+            "full_name": "<b>Usuario</b> Seguro",
+            "role": "empresa",
+            "organization_name": "OrvexTec <script>alert(1)</script>",
+            "province": "Coclé",
+            "consent_ley81": True,
+            "accepted_ip_terms": True,
+        },
+    )
+    assert r.status_code == 201
+    assert "<script>" not in (r.json()["organization_name"] or "")
+    assert "<b>" not in r.json()["full_name"]
+
+    # 2. Login and verify OWASP headers
+    login_res = client.post(
+        "/api/v1/auth/login",
+        json={"email": "seguridad@orvextec.pa", "password": "Seguridad2026!"},
+    )
+    assert login_res.status_code == 200
+    assert "default-src 'self'" in login_res.headers["content-security-policy"]
+    assert login_res.headers["cache-control"] == "no-store"
+    token = login_res.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # 3. Enable 2FA random code
+    t2fa = client.post("/api/v1/auth/2fa/toggle", json={"enabled": True}, headers=headers)
+    assert t2fa.status_code == 200
+    assert t2fa.json()["two_factor_enabled"] is True
+
+    # 4. Login now requires 2FA random code
+    login_2fa = client.post(
+        "/api/v1/auth/login",
+        json={"email": "seguridad@orvextec.pa", "password": "Seguridad2026!"},
+    )
+    assert login_2fa.status_code == 200
+    data_2fa = login_2fa.json()
+    assert data_2fa["requires_2fa"] is True
+    assert len(data_2fa["demo_code"]) == 6
+
+    # Reject wrong 2FA code
+    bad_2fa = client.post(
+        "/api/v1/auth/login/2fa",
+        json={"challenge_token": data_2fa["challenge_token"], "code": "000000" if data_2fa["demo_code"] != "000000" else "111111"},
+    )
+    assert bad_2fa.status_code == 401
+
+    # Accept valid random 2FA code
+    ok_2fa = client.post(
+        "/api/v1/auth/login/2fa",
+        json={"challenge_token": data_2fa["challenge_token"], "code": data_2fa["demo_code"]},
+    )
+    assert ok_2fa.status_code == 200
+    assert "access_token" in ok_2fa.json()
+
+    # 5. WebAuthn Passkey registration & login options generation
+    pk_reg_opt = client.post("/api/v1/auth/passkeys/register/options", headers=headers)
+    assert pk_reg_opt.status_code == 200
+    assert "challenge" in pk_reg_opt.json()
+
+    pk_log_opt = client.post("/api/v1/auth/passkeys/login/options", json={"email": "seguridad@orvextec.pa"})
+    assert pk_log_opt.status_code == 200
+    assert "challenge" in pk_log_opt.json()
+
+    # 6. Brute-force Account Lockout after 5 failed attempts
+    for _ in range(5):
+        client.post("/api/v1/auth/login", json={"email": "seguridad@orvextec.pa", "password": "WrongPassword99!"})
+    locked_res = client.post("/api/v1/auth/login", json={"email": "seguridad@orvextec.pa", "password": "Seguridad2026!"})
+    assert locked_res.status_code == 423
+
+
+    # 7. Forgot Password flow (request code + confirm new password + unlocks account)
+    reset_req = client.post("/api/v1/auth/password-reset/request", json={"email": "seguridad@orvextec.pa"})
+    assert reset_req.status_code == 200
+    reset_code = reset_req.json()["demo_code"]
+    reset_ok = client.post(
+        "/api/v1/auth/password-reset/confirm",
+        json={"email": "seguridad@orvextec.pa", "code": reset_code, "new_password": "NuevaPassword2026!"},
+    )
+    assert reset_ok.status_code == 200

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.models import Challenge, Proposal, User
+from app.core.sanitizer import sanitize_text
 from app.core.security import get_current_user, require_roles
 from app.modules.audit.router import record_audit
 from app.modules.proposals.schemas import ProposalCreateRequest, ProposalResponse
@@ -55,8 +56,8 @@ def submit_proposal(
     proposal = Proposal(
         challenge_id=ch.id,
         solver_id=current_user.id,
-        title=payload.title.strip(),
-        summary=payload.summary.strip(),
+        title=sanitize_text(payload.title),
+        summary=sanitize_text(payload.summary),
         accepted_ip_terms=True,
     )
     db.add(proposal)

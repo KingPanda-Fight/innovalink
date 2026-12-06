@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
 export default function RegisterPage() {
@@ -13,6 +14,7 @@ export default function RegisterPage() {
   const [province, setProvince] = useState("Coclé");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [consentLey81, setConsentLey81] = useState(false);
   const [acceptedIpTerms, setAcceptedIpTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,8 +47,8 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#06183c] via-[#0b2a66] to-[#1346a8] px-4 py-10">
+      <div className="w-full max-w-lg rounded-3xl border border-white/15 bg-white p-8 shadow-2xl">
         <h1 className="text-2xl font-bold text-slate-900">Crear cuenta en InnovaLink</h1>
         <p className="mt-1 text-sm text-slate-500">
           Únete como PYME o como talento emergente (estudiante, freelancer o profesional).
@@ -135,15 +137,25 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">Contraseña (mín. 8 caracteres)</label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
+            <label className="block text-sm font-medium text-slate-800">Contraseña (mín. 8 caracteres)</label>
+            <div className="relative mt-1">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 pr-10 text-sm font-medium text-slate-900 placeholder:text-slate-400"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
+                className="absolute right-2.5 top-1.5 rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
