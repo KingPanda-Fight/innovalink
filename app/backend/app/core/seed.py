@@ -186,7 +186,19 @@ def seed_initial_data(db: Session) -> None:
         deadline=datetime.now(timezone.utc) + timedelta(days=14),
         status="abierto",
     )
-    db.add_all([ch1, ch2, ch3])
+    ch4 = Challenge(
+        company_id=empresa1.id,
+        title="Portal B2B de pedidos mayoristas y alertas de despacho",
+        description="AgroCafé Penonomé S.A. requiere digitalizar los pedidos recurrentes de hoteles y cafeterías clientes en Coclé y Panamá, reduciendo errores por WhatsApp y automatizando confirmaciones.",
+        requirements="Plataforma web responsiva con catálogo por volumen, historial de pedidos, generación de orden en PDF y panel administrativo.",
+        evaluation_criteria="Experiencia de usuario (35%), Arquitectura y seguridad (30%), Cumplimiento de requisitos (25%), Costo de mantenimiento (10%).",
+        category="Software",
+        estimated_duration="4 semanas",
+        difficulty="Intermedio",
+        deadline=datetime.now(timezone.utc) + timedelta(days=28),
+        status="abierto",
+    )
+    db.add_all([ch1, ch2, ch3, ch4])
     db.flush()
 
     db.add_all(
@@ -211,6 +223,13 @@ def seed_initial_data(db: Session) -> None:
                 is_fixed_pay=False,
                 amount_balboas=0.0,
                 conditions="Carta de recomendación oficial, pasantía remunerada opcional y publicación en portafolio.",
+            ),
+            Reward(
+                challenge_id=ch4.id,
+                reward_type="economica",
+                is_fixed_pay=True,
+                amount_balboas=500.0,
+                conditions="Paga fija de B/. 500.00 vía transferencia ACH externa (50% al aprobar diseño/prototipo y 50% al validar entrega final). Propiedad intelectual cedida al ganador seleccionado.",
             ),
         ]
     )
