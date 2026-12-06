@@ -173,3 +173,12 @@ def test_full_open_innovation_lifecycle():
     )
     assert deliv_res.status_code == 200
     assert deliv_res.json()["status"] == "entregada_externamente"
+
+    # 11. Public directory endpoints (solvers & companies)
+    solvers_res = client.get("/api/v1/directory/solvers")
+    assert solvers_res.status_code == 200
+    assert len(solvers_res.json()) >= 1
+
+    companies_res = client.get("/api/v1/directory/companies")
+    assert companies_res.status_code == 200
+    assert len(companies_res.json()) >= 1

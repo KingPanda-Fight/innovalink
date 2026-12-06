@@ -7,6 +7,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1
 export interface RewardSummary {
   id: number;
   reward_type: string;
+  is_fixed_pay: boolean;
   amount_balboas: number;
   conditions: string;
   status: string;
@@ -18,11 +19,15 @@ export interface ChallengeItem {
   id: number;
   company_id: number;
   company_name: string;
+  company_logo?: string | null;
+  company_province?: string | null;
   title: string;
   description: string;
   requirements: string;
   evaluation_criteria: string;
   category: string;
+  estimated_duration: string;
+  difficulty: string;
   deadline: string;
   status: string;
   created_at: string;
@@ -48,6 +53,26 @@ export interface ProposalItem {
   attachment_path?: string | null;
   status: string;
   created_at: string;
+}
+
+export interface SolverDirectoryItem {
+  id: number;
+  full_name: string;
+  specialty: string;
+  province: string;
+  bio?: string | null;
+  portfolio_url?: string | null;
+  avatar_url?: string | null;
+}
+
+export interface CompanyDirectoryItem {
+  id: number;
+  organization_name: string;
+  sector: string;
+  province: string;
+  bio?: string | null;
+  logo_url?: string | null;
+  challenges_count: number;
 }
 
 export async function apiFetch<T>(

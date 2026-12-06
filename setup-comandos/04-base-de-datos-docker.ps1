@@ -1,16 +1,12 @@
-# 04 - Stack Completo en Docker (PostgreSQL 16 Dev/Test + Backend FastAPI + Frontend Next.js)
-# Ejecutar desde la raíz "Innovalink semestral"
+# 04 - Setup Inicial del Stack en Docker (Ejecutar la primera vez o cuando agregues librerías nuevas)
+# Configura PostgreSQL 16 (Dev/Test), Backend FastAPI y Frontend Next.js con Hot-Reload automático.
+# Los contenedores NO arrancan solos al encender la PC (restart: "no") para no consumir recursos.
+# Cuando quieras encender/apagar sin reconstruir:
+#   Encender: cd app; docker compose up -d
+#   Apagar:   cd app; docker compose down
 
-# 1. Construir y levantar todos los contenedores en segundo plano
 Push-Location "app"
 docker compose up -d --build
 Pop-Location
 
-# 2. Verificar estado de los contenedores
 docker ps --filter "name=innovalink_"
-
-# 3. Ver logs en vivo (opcional)
-# Push-Location "app"; docker compose logs -f; Pop-Location
-
-# 4. Detener contenedores (cuando termines de trabajar)
-# Push-Location "app"; docker compose down; Pop-Location

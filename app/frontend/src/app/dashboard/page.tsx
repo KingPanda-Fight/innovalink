@@ -14,6 +14,8 @@ export default function DashboardPage() {
   const [requirements, setRequirements] = useState("");
   const [criteria, setCriteria] = useState("");
   const [amount, setAmount] = useState("250");
+  const [isFixedPay, setIsFixedPay] = useState(true);
+  const [estimatedDuration, setEstimatedDuration] = useState("2 semanas");
   const [conditions, setConditions] = useState("Transferencia externa acordada al entregar el prototipo.");
   const [message, setMessage] = useState<string | null>(null);
 
@@ -47,9 +49,12 @@ export default function DashboardPage() {
             requirements,
             evaluation_criteria: criteria,
             category: "Tecnología",
+            estimated_duration: estimatedDuration,
+            difficulty: "Intermedio",
             deadline,
             reward: {
               reward_type: Number(amount) > 0 ? "economica" : "reconocimiento",
+              is_fixed_pay: isFixedPay,
               amount_balboas: Number(amount) || 0,
               conditions,
             },
@@ -147,6 +152,22 @@ export default function DashboardPage() {
                 onChange={(e) => setAmount(e.target.value)}
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
+              <input
+                type="text"
+                required
+                placeholder="Tiempo estimado (ej. 3 semanas)"
+                value={estimatedDuration}
+                onChange={(e) => setEstimatedDuration(e.target.value)}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+              <select
+                value={isFixedPay ? "fija" : "negociable"}
+                onChange={(e) => setIsFixedPay(e.target.value === "fija")}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              >
+                <option value="fija">Paga Fija</option>
+                <option value="negociable">Paga Negociable / Variable</option>
+              </select>
               <input
                 type="text"
                 required

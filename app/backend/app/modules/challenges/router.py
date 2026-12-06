@@ -14,12 +14,14 @@ router = APIRouter(prefix="/challenges", tags=["Retos de Innovación"])
 
 
 def _to_challenge_response(ch: Challenge) -> ChallengeResponse:
-    company_name = ch.company.profile.organization_name if (ch.company and ch.company.profile and ch.company.profile.organization_name) else ch.company.full_name
+    profile = ch.company.profile if ch.company else None
+    company_name = profile.organization_name if (profile and profile.organization_name) else ch.company.full_name
     reward_data = None
     if ch.reward:
         reward_data = RewardSummary(
             id=ch.reward.id,
             reward_type=ch.reward.reward_type,
+            is_fixed_pay=ch.reward.is_fixed_pay,
             amount_balboas=ch.reward.amount_balboas,
             conditions=ch.reward.conditions,
             status=ch.reward.status,
@@ -30,11 +32,15 @@ def _to_challenge_response(ch: Challenge) -> ChallengeResponse:
         id=ch.id,
         company_id=ch.company_id,
         company_name=company_name,
+        company_logo=profile.avatar_url if profile else None,
+        company_province=profile.province if profile else None,
         title=ch.title,
         description=ch.description,
         requirements=ch.requirements,
         evaluation_criteria=ch.evaluation_criteria,
         category=ch.category,
+        estimated_duration=ch.estimated_duration,
+        difficulty=ch.difficulty,
         deadline=ch.deadline,
         status=ch.status,
         created_at=ch.created_at,
@@ -90,6 +96,8 @@ def create_challenge(
         requirements=payload.requirements.strip(),
         evaluation_criteria=payload.evaluation_criteria.strip(),
         category=payload.category.strip(),
+        estimated_duration=payload.estimated_duration.strip(),
+        difficulty=payload.difficulty.strip(),
         deadline=payload.deadline,
     )
     db.add(ch)
@@ -98,6 +106,7 @@ def create_challenge(
     reward = Reward(
         challenge_id=ch.id,
         reward_type=payload.reward.reward_type,
+        is_fixed_pay=payload.reward.is_fixed_pay,
         amount_balboas=payload.reward.amount_balboas,
         conditions=payload.reward.conditions.strip(),
     )

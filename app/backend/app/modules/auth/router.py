@@ -26,6 +26,7 @@ def _to_user_response(user: User) -> UserResponse:
         province=p.province if p else None,
         bio=p.bio if p else None,
         portfolio_url=p.portfolio_url if p else None,
+        avatar_url=p.avatar_url if p else None,
     )
 
 

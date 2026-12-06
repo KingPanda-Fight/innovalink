@@ -32,6 +32,7 @@ class ProfileUpdateRequest(BaseModel):
     province: str | None = Field(default=None, max_length=80)
     bio: str | None = Field(default=None, max_length=2000)
     portfolio_url: str | None = Field(default=None, max_length=300)
+    avatar_url: str | None = Field(default=None, max_length=300)
 
 
 class UserResponse(BaseModel):
@@ -46,3 +47,4 @@ class UserResponse(BaseModel):
     province: str | None = None
     bio: str | None = None
     portfolio_url: str | None = None
+    avatar_url: str | None = None

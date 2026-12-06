@@ -2,7 +2,7 @@ services:
   postgres_dev:
     image: postgres:16-alpine
     container_name: innovalink_pg_dev
-    restart: unless-stopped
+    restart: "no"
     environment:
       POSTGRES_USER: innovalink
       POSTGRES_PASSWORD: innovalink_dev_password
@@ -20,7 +20,7 @@ services:
   postgres_test:
     image: postgres:16-alpine
     container_name: innovalink_pg_test
-    restart: unless-stopped
+    restart: "no"
     environment:
       POSTGRES_USER: innovalink_test
       POSTGRES_PASSWORD: innovalink_test_password
@@ -38,10 +38,11 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: innovalink_backend
-    restart: unless-stopped
+    restart: "no"
     depends_on:
       postgres_dev:
         condition: service_healthy
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
     environment:
       APP_NAME: InnovaLink API
       APP_ENV: development
@@ -55,6 +56,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
+      - ./backend/app:/app/app
       - innovalink_uploads:/app/uploads
 
   frontend:
@@ -64,13 +66,19 @@ services:
       args:
         NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
     container_name: innovalink_frontend
-    restart: unless-stopped
+    restart: "no"
     depends_on:
       - backend
+    command: ["pnpm", "run", "dev"]
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      WATCHPACK_POLLING: "true"
+      CHOKIDAR_USEPOLLING: "true"
     ports:
       - "3000:3000"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
 
 volumes:
   innovalink_pg_dev_data:

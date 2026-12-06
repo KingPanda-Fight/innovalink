@@ -13,6 +13,7 @@ from app.core.seed import seed_initial_data
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.challenges.router import router as challenges_router
+from app.modules.directory.router import router as directory_router
 from app.modules.evaluations.router import router as evaluations_router
 from app.modules.proposals.router import router as proposals_router
 from app.modules.rewards.router import router as rewards_router
@@ -70,6 +71,7 @@ def health_check():
 API_PREFIX = "/api/v1"
 app.include_router(auth_router, prefix=API_PREFIX)
 app.include_router(challenges_router, prefix=API_PREFIX)
+app.include_router(directory_router, prefix=API_PREFIX)
 app.include_router(proposals_router, prefix=API_PREFIX)
 app.include_router(evaluations_router, prefix=API_PREFIX)
 app.include_router(rewards_router, prefix=API_PREFIX)

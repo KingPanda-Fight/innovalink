@@ -44,6 +44,7 @@ class Profile(Base):
     province: Mapped[str] = mapped_column(String(80), default="Coclé")
     bio: Mapped[str | None] = mapped_column(Text)
     portfolio_url: Mapped[str | None] = mapped_column(String(300))
+    avatar_url: Mapped[str | None] = mapped_column(String(300))
 
     user: Mapped["User"] = relationship(back_populates="profile")
 
@@ -60,6 +61,8 @@ class Challenge(Base):
     requirements: Mapped[str] = mapped_column(Text, nullable=False)
     evaluation_criteria: Mapped[str] = mapped_column(Text, nullable=False)
     category: Mapped[str] = mapped_column(String(80), default="Tecnología")
+    estimated_duration: Mapped[str] = mapped_column(String(60), default="2 semanas")
+    difficulty: Mapped[str] = mapped_column(String(40), default="Intermedio")
     deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     status: Mapped[str] = mapped_column(String(30), default="abierto", nullable=False)  # abierto | en_evaluacion | cerrado
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
@@ -113,6 +116,7 @@ class Reward(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     challenge_id: Mapped[int] = mapped_column(ForeignKey("challenges.id", ondelete="CASCADE"), unique=True, nullable=False)
     reward_type: Mapped[str] = mapped_column(String(40), nullable=False)  # economica | reconocimiento | mixta
+    is_fixed_pay: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     amount_balboas: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
     conditions: Mapped[str] = mapped_column(Text, nullable=False)
     external_delivery_note: Mapped[str | None] = mapped_column(Text)
