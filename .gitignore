@@ -1,0 +1,26 @@
+# Entornos virtuales y dependencias
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Compilaciones y caché de Next.js
+.next/
+out/
+
+# Variables de entorno y secretos
+.env
+.env.local
+.env.*.local
+
+# Bases de datos locales y archivos subidos
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+
+# Archivos temporales de sistema / IDE
+.DS_Store
+Thumbs.db

@@ -1,0 +1,77 @@
+services:
+  postgres_dev:
+    image: postgres:16-alpine
+    container_name: innovalink_pg_dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: innovalink
+      POSTGRES_PASSWORD: innovalink_dev_password
+      POSTGRES_DB: innovalink_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - innovalink_pg_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U innovalink -d innovalink_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_test:
+    image: postgres:16-alpine
+    container_name: innovalink_pg_test
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: innovalink_test
+      POSTGRES_PASSWORD: innovalink_test_password
+      POSTGRES_DB: innovalink_test_db
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U innovalink_test -d innovalink_test_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: innovalink_backend
+    restart: unless-stopped
+    depends_on:
+      postgres_dev:
+        condition: service_healthy
+    environment:
+      APP_NAME: InnovaLink API
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://innovalink:innovalink_dev_password@postgres_dev:5432/innovalink_db
+      JWT_SECRET_KEY: innovalink-dev-secret-key-change-in-production-64chars-ok
+      JWT_ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      CORS_ORIGINS: http://localhost:3000
+      UPLOAD_DIR: /app/uploads
+      MAX_UPLOAD_MB: 10
+    ports:
+      - "8000:8000"
+    volumes:
+      - innovalink_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    container_name: innovalink_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+
+volumes:
+  innovalink_pg_dev_data:
+  innovalink_uploads:
